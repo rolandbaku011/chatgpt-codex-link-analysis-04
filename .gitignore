@@ -1,0 +1,14 @@
+# local runtime / editor files
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+__pycache__/
+.venv/
+
+# do not publish local working data
+progress.md
+gpthel-/
+github/
+chatgpt-codex--publish*/
