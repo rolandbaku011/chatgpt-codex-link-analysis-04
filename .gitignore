@@ -9,6 +9,7 @@ __pycache__/
 
 # do not publish local working data
 progress.md
-gpthel-/
+/gpthel-/
 github/
 chatgpt-codex--publish*/
+

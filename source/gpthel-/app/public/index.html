@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>iDEAL 链路控制台</title>
+    <link rel="stylesheet" href="/public/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">ID</span>
+          <div>
+            <strong>链路控制台</strong>
+            <span>iDEAL Operations</span>
+          </div>
+        </div>
+
+        <div class="service-state">
+          <span id="serviceDot" class="state-dot"></span>
+          <div>
+            <strong id="sidebarServiceState">检测中</strong>
+            <span>本地服务</span>
+          </div>
+        </div>
+
+        <nav class="primary-nav" aria-label="主导航">
+          <button class="nav-item" type="button" data-view="dashboard">工作台</button>
+          <button class="nav-item" type="button" data-view="mail">邮箱池</button>
+          <button class="nav-item" type="button" data-view="register">注册任务</button>
+          <button class="nav-item" type="button" data-view="accounts">账号池</button>
+          <button class="nav-item active" type="button" data-view="extract">iDEAL 提取</button>
+          <button class="nav-item" type="button" data-view="history">任务中心</button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="shop-panel">
+          <span>扫码与售后</span>
+          <a href="https://dkl118.com/" target="_blank" rel="noopener noreferrer">大恐龙的小铺</a>
+          <p>QQ群：1093370579</p>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">本地任务系统</p>
+            <h1 id="pageTitle">iDEAL 链提取</h1>
+          </div>
+          <div id="topbarState" class="topbar-state">
+            <span class="state-dot"></span>
+            <span>连接中</span>
+          </div>
+        </header>
+
+        <div class="mobile-support">
+          <a href="https://dkl118.com/" target="_blank" rel="noopener noreferrer">大恐龙的小铺</a>
+          <span>扫码购买 · 售后QQ群 1093370579</span>
+        </div>
+
+        <main class="content">
+          <section id="dashboardView" class="view" data-view-panel="dashboard" hidden>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">运行概况</p>
+                <h2>工作台</h2>
+              </div>
+              <button class="primary" type="button" data-open-extract>新建提取任务</button>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card">
+                <span>本地服务</span>
+                <strong id="statService">检测中</strong>
+                <small>API 连接状态</small>
+              </article>
+              <article class="stat-card">
+                <span>已完成</span>
+                <strong id="statCompleted">0</strong>
+                <small>本机任务记录</small>
+              </article>
+              <article class="stat-card">
+                <span>二维码</span>
+                <strong id="statQr">0</strong>
+                <small>可再次下载</small>
+              </article>
+              <article class="stat-card">
+                <span>执行中</span>
+                <strong id="statRunning">0</strong>
+                <small>当前后台任务</small>
+              </article>
+            </div>
+
+            <section class="panel recent-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">最近记录</p>
+                  <h2>任务活动</h2>
+                </div>
+                <button class="text-button" type="button" data-view-history>查看全部</button>
+              </div>
+              <div id="dashboardRecent" class="task-list"></div>
+            </section>
+          </section>
+
+          <section id="mailPoolView" class="view" data-view-panel="mail" hidden>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">授权邮箱</p>
+                <h2>邮箱池</h2>
+              </div>
+              <button id="refreshMailPool" class="secondary" type="button">刷新邮箱池</button>
+            </div>
+
+            <div class="mail-grid">
+              <section class="panel form-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">批量导入</p>
+                    <h2>邮箱凭证</h2>
+                  </div>
+                  <span class="security-label">凭证加密保存</span>
+                </div>
+                <div class="field field-wide">
+                  <label for="mailPoolImportText">邮箱池文本</label>
+                  <textarea
+                    id="mailPoolImportText"
+                    spellcheck="false"
+                    placeholder="email----password 或 email----password----client_id----refresh_token"
+                  ></textarea>
+                  <span class="field-meta">支持 Outlook、Yahoo、Gmail 和自定义 IMAP JSON。列表不会回显密码或 OAuth refresh token。</span>
+                </div>
+                <div class="action-bar">
+                  <button id="importMailPool" class="primary" type="button">导入邮箱</button>
+                  <button id="clearMailImport" class="secondary" type="button">清空输入</button>
+                </div>
+                <div class="operation-status">
+                  <span id="mailPoolStatus">等待导入。</span>
+                </div>
+              </section>
+
+              <section class="panel history-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">池状态</p>
+                    <h2>邮箱列表</h2>
+                  </div>
+                  <span id="mailPoolSummary" class="status-badge neutral">0 个邮箱</span>
+                </div>
+                <div id="mailPoolList" class="task-list mail-list"></div>
+                <div id="mailPoolMessages" class="mail-message-box" hidden></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="registerView" class="view" data-view-panel="register" hidden>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">授权流程</p>
+                <h2>注册任务</h2>
+              </div>
+              <button id="refreshRegisterJobs" class="secondary" type="button">刷新任务</button>
+            </div>
+
+            <div class="mail-grid">
+              <section class="panel form-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">任务编排</p>
+                    <h2>预留邮箱与验证码</h2>
+                  </div>
+                  <span id="activeRegisterBadge" class="status-badge neutral">未预留</span>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="registerOwner">任务备注</label>
+                    <input id="registerOwner" value="authorized_registration" />
+                  </div>
+                  <div class="field">
+                    <label for="registerService">验证码关键字</label>
+                    <input id="registerService" value="verification" />
+                  </div>
+                  <div class="field">
+                    <label for="registerOtpTimeout">验证码等待秒数</label>
+                    <input id="registerOtpTimeout" type="number" min="5" max="180" value="60" />
+                  </div>
+                  <div class="field">
+                    <label for="registerExcludeCode">排除旧验证码</label>
+                    <input id="registerExcludeCode" placeholder="可选" />
+                  </div>
+                </div>
+                <div class="action-bar">
+                  <button id="reserveRegisterMailbox" class="primary" type="button">预留邮箱</button>
+                  <button id="readRegisterOtp" class="secondary" type="button" disabled>读取验证码</button>
+                  <button id="completeRegisterJob" class="secondary" type="button" disabled>标记完成</button>
+                  <button id="releaseRegisterJob" class="secondary danger" type="button" disabled>释放邮箱</button>
+                </div>
+                <div class="operation-status">
+                  <span id="registerStatus">等待预留邮箱。</span>
+                </div>
+                <div id="activeRegisterJob" class="register-job-box"></div>
+                <div class="field field-wide token-transfer">
+                  <label for="registeredAccessToken">已有授权 Token</label>
+                  <textarea id="registeredAccessToken" spellcheck="false" placeholder="注册或授权完成后，把合法 Access Token 粘贴到这里"></textarea>
+                  <button id="sendTokenToExtract" class="secondary" type="button">送入 iDEAL 提取</button>
+                </div>
+              </section>
+
+              <section class="panel history-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">最近任务</p>
+                    <h2>注册任务记录</h2>
+                  </div>
+                  <span id="registerSummary" class="status-badge neutral">0 个任务</span>
+                </div>
+                <div id="registerJobList" class="task-list register-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="accountPoolView" class="view" data-view-panel="accounts" hidden>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">授权库存</p>
+                <h2>账号池</h2>
+              </div>
+              <button id="refreshAccounts" class="secondary" type="button">刷新账号池</button>
+            </div>
+
+            <div class="mail-grid">
+              <section class="panel form-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">批量导入</p>
+                    <h2>已注册账号</h2>
+                  </div>
+                  <span class="security-label">Token 加密保存</span>
+                </div>
+                <div class="field field-wide">
+                  <label for="accountImportText">账号 JSON 或文本</label>
+                  <textarea
+                    id="accountImportText"
+                    spellcheck="false"
+                    placeholder='{"email":"name@example.com","access_token":"...","refresh_token":"..."}'
+                  ></textarea>
+                  <span class="field-meta">支持 JSON 对象、数组、email token 或每行一个账号；列表只显示凭证状态，不回显 token。</span>
+                </div>
+                <div class="action-bar">
+                  <button id="importAccounts" class="primary" type="button">导入账号</button>
+                  <button id="clearAccountImport" class="secondary" type="button">清空输入</button>
+                </div>
+                <div class="operation-status">
+                  <span id="accountPoolStatus">等待导入。</span>
+                </div>
+              </section>
+
+              <section class="panel history-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">池状态</p>
+                    <h2>账号列表</h2>
+                  </div>
+                  <span id="accountPoolSummary" class="status-badge neutral">0 个账号</span>
+                </div>
+                <div class="account-controls">
+                  <input id="accountSearch" type="search" placeholder="搜索邮箱 / 来源 / ID" />
+                  <select id="accountStatusFilter" aria-label="账号状态筛选">
+                    <option value="all">全部状态</option>
+                    <option value="ready">可用</option>
+                    <option value="used">已使用</option>
+                    <option value="failed">失败</option>
+                    <option value="disabled">已禁用</option>
+                  </select>
+                </div>
+                <div id="accountPoolList" class="task-list account-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="extractView" class="view active" data-view-panel="extract">
+            <div class="workflow-strip" aria-label="任务进度">
+              <div class="workflow-step active" data-workflow-step="1">
+                <span>1</span>
+                <div>
+                  <strong>授权信息</strong>
+                  <small>Token 与链路参数</small>
+                </div>
+              </div>
+              <div class="workflow-line"></div>
+              <div class="workflow-step" data-workflow-step="2">
+                <span>2</span>
+                <div>
+                  <strong>提取链接</strong>
+                  <small>实时执行与日志</small>
+                </div>
+              </div>
+              <div class="workflow-line"></div>
+              <div class="workflow-step" data-workflow-step="3">
+                <span>3</span>
+                <div>
+                  <strong>生成二维码</strong>
+                  <small>查看、复制和下载</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="workspace-grid">
+              <section class="panel form-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">任务输入</p>
+                    <h2>授权与链路参数</h2>
+                  </div>
+                  <span class="security-label">Token 不写入本地记录</span>
+                </div>
+
+                <div class="field field-wide">
+                  <label for="accessToken">Access Token 或 session JSON</label>
+                  <textarea
+                    id="accessToken"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="粘贴已有授权 Token"
+                  ></textarea>
+                  <span id="tokenMeta" class="field-meta"></span>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="linkType">链类型</label>
+                    <select id="linkType" disabled>
+                      <option value="ideal" selected>iDEAL link (NL → NL)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="checkoutMode">支付页模式</label>
+                    <select id="checkoutMode">
+                      <option value="hosted" selected>hosted: pay.openai.com</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="paymentLocale">支付页语言</label>
+                    <select id="paymentLocale">
+                      <option value="auto" selected>自动跟随链路</option>
+                      <option value="en">英文</option>
+                      <option value="zh-CN">简体中文</option>
+                      <option value="zh-TW">繁体中文</option>
+                      <option value="ja">日文</option>
+                      <option value="ko">韩文</option>
+                      <option value="de">德文</option>
+                      <option value="fr">法文</option>
+                      <option value="es">西班牙文</option>
+                      <option value="id">印尼文</option>
+                      <option value="pt-BR">葡萄牙文</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="billingCountry">地区</label>
+                    <select id="billingCountry"></select>
+                  </div>
+                  <div class="field">
+                    <label for="currency">币种</label>
+                    <input id="currency" readonly />
+                  </div>
+                  <div class="field">
+                    <label for="proxy">自定义出口代理</label>
+                    <input id="proxy" placeholder="留空使用后台默认代理" />
+                  </div>
+                </div>
+
+                <details class="advanced">
+                  <summary>高级设置</summary>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="stripeKey">Stripe Publishable Key</label>
+                      <input id="stripeKey" placeholder="pk_live_..." />
+                    </div>
+                    <div class="field">
+                      <label for="deviceId">Device ID</label>
+                      <input id="deviceId" placeholder="留空自动生成" />
+                    </div>
+                    <div class="field">
+                      <label for="clientFingerprint">客户端指纹</label>
+                      <select id="clientFingerprint">
+                        <option value="chrome" selected>Chrome 桌面</option>
+                        <option value="apple-safari">Apple Safari</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="userAgent">User Agent</label>
+                      <input id="userAgent" placeholder="留空使用默认 UA" />
+                    </div>
+                    <div class="field checkbox-field">
+                      <label class="checkline" for="diagnosticEnabled">
+                        <input id="diagnosticEnabled" type="checkbox" />
+                        <span>开启诊断抓取</span>
+                      </label>
+                    </div>
+                    <div class="field field-wide proxy-chain">
+                      <label for="proxyChainPreset">代理链路</label>
+                      <select id="proxyChainPreset">
+                        <option value="default">源码默认</option>
+                        <option value="dual_ideal">双链路 JP→NL + NL→NL</option>
+                        <option value="JP_NL" selected>日本 JP → 荷兰 NL</option>
+                        <option value="NL_NL">荷兰 NL → 荷兰 NL</option>
+                        <option value="US_US">美国 US → 美国 US</option>
+                        <option value="JP_US">日本 JP → 美国 US</option>
+                        <option value="JP_US_US">JP → US → approve US</option>
+                        <option value="JP_US_JP">JP → US → approve JP</option>
+                        <option value="JP_JP">日本 JP → 日本 JP</option>
+                        <option value="US_JP">美国 US → 日本 JP</option>
+                        <option value="parallel4">同时跑 4 策略</option>
+                        <option value="matrix8">Matrix 8 combos</option>
+                        <option value="sequential8">Sequential 8 combos</option>
+                        <option value="manual">手动选择</option>
+                      </select>
+                      <div class="proxy-chain-row">
+                        <div class="field">
+                          <label for="checkoutProxyRegion">前段代理地区</label>
+                          <div class="search-select">
+                            <input id="checkoutProxyRegion" autocomplete="off" placeholder="例如 JP" />
+                            <div id="checkoutProxyRegionMenu" class="search-menu"></div>
+                          </div>
+                        </div>
+                        <span class="chain-arrow" aria-hidden="true">→</span>
+                        <div class="field">
+                          <label for="providerProxyRegion">后段代理地区</label>
+                          <div class="search-select">
+                            <input id="providerProxyRegion" autocomplete="off" placeholder="例如 NL" />
+                            <div id="providerProxyRegionMenu" class="search-menu"></div>
+                          </div>
+                        </div>
+                      </div>
+                      <span id="proxyChainHint" class="field-meta"></span>
+                      <span id="proxyTestResult" class="field-meta"></span>
+                    </div>
+                  </div>
+                </details>
+
+                <div class="action-bar">
+                  <button id="generate" class="primary" type="button">提取 iDEAL 链</button>
+                  <button id="testProxy" class="secondary" type="button">测试代理</button>
+                  <button id="saveProxy" class="secondary" type="button">保存代理</button>
+                  <button id="clearProxy" class="secondary" type="button">清除保存</button>
+                </div>
+
+                <div class="operation-status">
+                  <span id="status" role="status">等待提交任务。</span>
+                  <a
+                    id="diagnosticLink"
+                    class="text-button disabled"
+                    href="#"
+                    target="_blank"
+                    rel="noreferrer"
+                    hidden
+                  >下载诊断</a>
+                  <span id="diagnosticId"></span>
+                </div>
+              </section>
+
+              <div class="side-column">
+                <section class="panel runtime-panel">
+                  <div class="panel-heading">
+                    <div>
+                      <p class="eyebrow">实时状态</p>
+                      <h2>执行日志</h2>
+                    </div>
+                    <span id="runtimeBadge" class="status-badge neutral">等待任务</span>
+                  </div>
+                  <div id="stepLog" class="step-log"></div>
+                </section>
+
+                <section id="result" class="panel result-panel">
+                  <div class="panel-heading">
+                    <div>
+                      <p class="eyebrow">输出结果</p>
+                      <h2>iDEAL 链与二维码</h2>
+                    </div>
+                    <span id="resultBadge" class="status-badge neutral">等待提取</span>
+                  </div>
+
+                  <div id="resultEmpty" class="result-empty">
+                    <div class="empty-qr" aria-hidden="true"></div>
+                    <strong>尚未生成结果</strong>
+                    <span>任务完成后将在此显示二维码</span>
+                  </div>
+
+                  <div id="resultContent" class="result-content" hidden>
+                    <div class="qr-result">
+                      <div class="qr-frame">
+                        <img id="qrImage" alt="iDEAL 支付链接二维码" hidden />
+                        <div id="qrPlaceholder" class="qr-placeholder">正在生成二维码</div>
+                      </div>
+                      <div class="qr-actions">
+                        <a id="openLink" class="primary button-link disabled" target="_blank" rel="noopener">打开长链</a>
+                        <button id="copy" class="secondary" type="button" disabled>复制长链</button>
+                        <button id="downloadQr" class="secondary" type="button" disabled>下载二维码</button>
+                      </div>
+                    </div>
+
+                    <div class="result-details">
+                      <span id="luckStatus" class="result-note"></span>
+                      <div class="result-row">
+                        <span>长链</span>
+                        <code id="longUrl"></code>
+                      </div>
+                      <div class="result-row">
+                        <span>CS ID / 地区 / 币种</span>
+                        <code id="summary"></code>
+                      </div>
+                      <div class="result-row">
+                        <span>提取状态</span>
+                        <code id="extractStatus"></code>
+                      </div>
+                      <details class="raw-details">
+                        <summary>原始链接信息</summary>
+                        <div class="result-row">
+                          <span>Provider Redirect URL</span>
+                          <code id="providerUrl"></code>
+                        </div>
+                        <div class="result-row">
+                          <span>Stripe Redirect URL</span>
+                          <code id="stripeRedirectUrl"></code>
+                        </div>
+                        <div class="result-row">
+                          <span>原始 Stripe URL</span>
+                          <code id="stripeUrl"></code>
+                        </div>
+                      </details>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section id="historyView" class="view" data-view-panel="history" hidden>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">本机记录</p>
+                <h2>任务中心</h2>
+              </div>
+              <div class="heading-actions">
+                <button class="primary" type="button" data-open-extract>新建提取任务</button>
+                <button id="clearHistory" class="secondary danger" type="button">清空记录</button>
+              </div>
+            </div>
+            <section class="panel history-panel">
+              <div class="history-columns" aria-hidden="true">
+                <span>任务</span>
+                <span>链路</span>
+                <span>时间</span>
+                <span>操作</span>
+              </div>
+              <div id="historyList" class="task-list history-list"></div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="shopNoticeModal" class="shop-modal" role="dialog" aria-modal="true" aria-labelledby="shopNoticeTitle" aria-describedby="shopNoticeDescription" hidden>
+      <div class="shop-modal-backdrop" data-shop-notice-close></div>
+      <section class="shop-modal-panel" tabindex="-1">
+        <button class="shop-modal-close" type="button" aria-label="关闭弹窗" data-shop-notice-close>×</button>
+        <span class="shop-modal-kicker">扫码与售后</span>
+        <a id="shopNoticeTitle" class="shop-modal-title" href="https://dkl118.com/" target="_blank" rel="noopener noreferrer">大恐龙的小铺</a>
+        <p id="shopNoticeDescription" class="shop-modal-detail">QQ群：<strong>1093370579</strong></p>
+        <figure class="shop-modal-qr">
+          <img src="/public/assets/qq-group-1093370579.png" alt="QQ交流群二维码，群号 1093370579" />
+        </figure>
+        <div class="shop-modal-actions">
+          <a class="shop-modal-primary" href="https://dkl118.com/" target="_blank" rel="noopener noreferrer">打开小铺</a>
+          <button class="shop-modal-secondary" type="button" data-shop-notice-close>知道了</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="/public/app.js" defer></script>
+  </body>
+</html>

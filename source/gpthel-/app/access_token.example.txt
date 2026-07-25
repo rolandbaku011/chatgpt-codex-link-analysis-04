@@ -1,0 +1,2 @@
+把 ChatGPT access token 放到同目录 access_token.txt。
+真实 access_token.txt 不应提交或放入公开包。
