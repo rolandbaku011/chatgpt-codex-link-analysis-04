@@ -1,3 +1,5 @@
+chatgpt-codex提链附带解析 可以用作参考 upi提链 印度 韩国等方式的一个参考
+
 <!-- CONTACT-INFO-START -->
 - [点击链接加入群聊【AI大模型交流群】](https://qm.qq.com/q/vQNgELRi2Q)
 - 群号：`1056903023`
@@ -964,4 +966,5 @@ LONG_LINK_JOBS
 ## 22. 一句话总结
 
 这个项目的提链思路是：用 Access Token 创建 ChatGPT 支付 checkout，拿到 Stripe payment page，先生成 hosted 长链；如果是 iDEAL / GoPay / PayPal，再继续创建对应 Provider 的 payment method，通过 Stripe confirm 和 ChatGPT approve 推进状态，最终从 Stripe 或 Provider 响应中解析出可打开的外部支付跳转链接。
+
 
